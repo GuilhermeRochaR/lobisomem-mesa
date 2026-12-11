@@ -1,0 +1,55 @@
+/* Cores e detalhes próprios da mesa de Lobisomem: O Apocalipse.
+   O motor (interface.html) usa as variáveis abaixo; os nomes vêm da mesa de Vampiro
+   (--sangue = cor de destaque, --ouro = segundo destaque). Aqui: mata à noite, ferrugem e luar. */
+:root {
+  --fundo: #0b0d0a;
+  --painel: #10130f;
+  --painel2: #161a14;
+  --linha: #283024;
+  --texto: #e4e2d6;
+  --suave: #9b9a88;
+  --fraco: #5c5e50;
+  --sangue: #8f3417;
+  --sangue-vivo: #cf5a26;
+  --ouro: #c9bf94;
+  --jogador: #1d2219;
+  --ok: #6a994e;
+}
+
+/* dados: sucesso em ferrugem/fogo, o 10 em luar */
+.d10.suc { background: linear-gradient(160deg, #d8692e, #7c2b0f); color: #fff; }
+.d10.dez { background: linear-gradient(160deg, #eee6c4, #a79a63); color: #241d07; }
+.d10.um { background: linear-gradient(160deg, #3c1608, #120602); color: #ff7a4a; }
+
+/* Fúria (fogo), Gnose (luar azulado), Força de Vontade (osso) */
+.cx.furia.cheia { background: #cf5a26; border-color: #cf5a26; box-shadow: 0 0 6px #cf5a2666; }
+.cx.gnose.cheia { background: #8fb3c9; border-color: #8fb3c9; box-shadow: 0 0 6px #8fb3c955; }
+.cx.fdv.cheia { background: var(--ouro); border-color: var(--ouro); box-shadow: none; }
+.aviso-besta { margin-top: 8px; font-size: 14px; color: #e3875a; }
+
+/* vitalidade: contusão, letal e agravado */
+.vit .cx.dano.contusao { background: #6b4a2a; border-color: #a0703f; }
+.vit .cx.dano.letal { background: var(--sangue); border-color: var(--sangue-vivo); }
+.vit .cx.dano.agravado { background: #5a0e0e; border-color: #e33b3b; color: #ffb0a0; }
+
+/* formas */
+.formas { display: flex; flex-wrap: wrap; gap: 5px; }
+.forma { padding: 2px 9px; border: 1px solid var(--linha); border-radius: 11px; font-size: 13.5px; color: var(--suave); }
+.forma.atual { border-color: var(--sangue-vivo); color: var(--texto); background: #cf5a2622; font-weight: 600; }
+.na-forma { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 14.5px; color: var(--suave); }
+.na-forma b { color: var(--texto); margin-left: 3px; }
+.na-forma small { color: var(--fraco); margin-left: 3px; font-family: var(--mono); font-size: 11px; }
+.nota-forma { margin-top: 6px; font-size: 13.5px; color: #e3875a; }
+
+/* renome */
+.renome { display: flex; align-items: center; gap: 10px; margin: 3px 0; }
+.renome .rot { width: 86px; flex: none; }
+.renome .temp { color: var(--suave); font-family: var(--mono); font-size: 12px; }
+
+/* cena */
+.frenesi-dif { margin-top: 4px; color: #e3a37f; }
+.cena-card.na-umbra { border-color: #3d5566; background: linear-gradient(180deg, #121a20, var(--painel2)); }
+
+/* resumo no celular */
+#hud .h-furia b { color: #ff8a52; } #hud .h-gnose b { color: #9cc4dc; } #hud .h-fdv b { color: var(--ouro); }
+#hud .h-forma { border-color: #5a3418; } #hud .h-forma b { color: #ff8a52; }
