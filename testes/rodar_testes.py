@@ -55,7 +55,7 @@ ficha = sistema_teste.ficha
 
 def montar_mesa():
     """Cópia mínima do programa da mesa + campanha inventada. Devolve a pasta."""
-    pasta = pathlib.Path(tempfile.mkdtemp(prefix="vampiro-teste-"))
+    pasta = pathlib.Path(tempfile.mkdtemp(prefix=f"{sistema.ID}-teste-"))
     (pasta / "ferramentas").mkdir()
     for f in (RAIZ / "ferramentas").iterdir():
         if f.is_file() and f.suffix in (".py", ".html", ".js", ".css") or f.name == "vozes.json":
@@ -351,14 +351,14 @@ def testes_grupo(pasta, env):
         ouv = {n: Ouvinte(srv, t) for n, t in T.items()}
         time.sleep(1)
 
-        secao("Rodada com ação privada, ⚡ FdV e 🎯 especialização")
+        secao(f"Rodada com ação privada, {sistema.TEXTOS['OPC1_CURTO']} e {sistema.TEXTOS['OPC2_CURTO']}")
         srv.req("POST", "/api/declarar", {"texto": "Olho pela janela."}, token=T["Ana"])
         srv.req("POST", "/api/declarar", {"texto": "Ação pública da Bia.", "fdv": True}, token=T["Bia"])
         srv.req("POST", "/api/declarar", {"texto": "PRIVADO-DA-BIA: furto a carteira do Caio", "privado": True,
                                           "esp": True}, token=T["Bia"])
         r, _ = rodada(srv, T, "Caio")
         acao_bia = [a for a in r.get("acoes", []) if a["nome"] == "Bia" and not a["privado"]]
-        check(acao_bia and acao_bia[0].get("fdv"), "todos veem o ⚡ na ação pública da Bia", r.get("acoes"))
+        check(acao_bia and acao_bia[0].get("fdv"), f"todos veem o {sistema.TEXTOS['OPC1_ICONE']} na ação pública da Bia", r.get("acoes"))
         check("PRIVADO-DA-BIA" not in txt(r), "a ação privada não aparece para o Caio")
         srv.req("POST", "/api/declarar", {"texto": "Caio acende um cigarro."}, token=T["Caio"])
         id_dado = None
@@ -389,9 +389,9 @@ def testes_grupo(pasta, env):
         check("[MODO GRUPO · Rodada" in pedido and "Teste Bia" in pedido, "o Narrador recebe a rodada e os personagens")
         nao1 = sistema.OPCAO_1_NAO + "; " if sistema.OPCAO_1_NAO else ""
         check(f"Ação pública da Bia. [se precisar rolar: {sistema.OPCAO_1_SIM}]" in pedido,
-              "o Narrador recebe a 1ª caixinha (⚡): rola sem perguntar", pedido)
+              f"o Narrador recebe a 1ª caixinha ({sistema.TEXTOS['OPC1_ICONE']}): rola sem perguntar", pedido)
         check(f"furto a carteira do Caio [se precisar rolar: {nao1}{sistema.OPCAO_2_SIM}" in pedido,
-              "o Narrador recebe a 2ª caixinha (🎯) da ação privada", pedido)
+              f"o Narrador recebe a 2ª caixinha ({sistema.TEXTOS['OPC2_ICONE']}) da ação privada", pedido)
         sem = f"Caio acende um cigarro. [se precisar rolar: {sistema.OPCAO_1_NAO}]" if sistema.OPCAO_1_NAO \
             else "Caio acende um cigarro.\n"
         check(sem in pedido, "sem caixinha marcada: o Narrador recebe a ação como veio", pedido)
@@ -572,6 +572,24 @@ def testes_pagina():
     for nome in ("glossario.js", "sistema.js"):
         r = subprocess.run([node, "--check", str(ferr / nome)], capture_output=True, text=True)
         check(r.returncode == 0, f"{nome} sem erro de sintaxe", r.stderr)
+    # no navegador, os scripts da página dividem o mesmo escopo global: um nome declarado em dois deles
+    # (no sistema.js e na interface, por exemplo) quebra a página inteira. Roda-os na ordem, num só escopo.
+    escopo = r"""
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const ferr=process.argv[2],html=fs.readFileSync(path.join(ferr,'interface.html'),'utf8');
+const re=/<script([^>]*)>([\s\S]*?)<\/script>/g;let m,erros=[];
+while((m=re.exec(html))){const src=(m[1].match(/src="\/?([^"]+)"/)||[])[1];
+ const cod=src?(!/^https?:/.test(src)&&fs.existsSync(path.join(ferr,src))?fs.readFileSync(path.join(ferr,src),'utf8'):null):m[2];
+ if(cod===null)continue;
+ try{vm.runInThisContext(cod,{filename:src||'interface.html'})}catch(e){if(e instanceof SyntaxError)erros.push((src||'interface.html')+': '+e.message)}}
+console.log(erros.join('\n'));
+"""
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+        f.write(escopo)
+    r = subprocess.run([node, f.name, str(ferr)], capture_output=True, text=True, encoding="utf-8")
+    os.unlink(f.name)
+    check(r.returncode == 0 and not r.stdout.strip(), "glossario.js, sistema.js e a página não repetem nomes globais",
+          r.stdout + r.stderr)
     html = (ferr / "interface.html").read_text(encoding="utf-8")
     faltam = sorted(set(re.findall(r"%%([A-Z0-9_]+)%%", html)) - set(sistema.TEXTOS))
     check(not faltam, "todos os textos da página existem no sistema.py", faltam)
@@ -583,10 +601,13 @@ def testes_pagina():
     fichas = [sistema.ler_ficha(ficha("Teste Ferido", "Bia", True), "teste.md"),
               sistema.ler_ficha(ficha("Teste Ileso", "Caio"), "teste2.md")]
     saidas = []
-    for args in sistema_teste.ROLAGENS_EXEMPLO:
-        r = subprocess.run([sys.executable, str(ferr / "rolar.py"), *args], capture_output=True, text=True,
-                           encoding="utf-8", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
-        saidas.append(r.stdout)
+    with tempfile.TemporaryDirectory() as tmp:      # uma cópia do rolar.py: o log das rolagens não vai para a sua campanha
+        (pathlib.Path(tmp) / "ferramentas").mkdir()
+        rolar_tmp = shutil.copy2(ferr / "rolar.py", pathlib.Path(tmp) / "ferramentas" / "rolar.py")
+        for args in sistema_teste.ROLAGENS_EXEMPLO:
+            r = subprocess.run([sys.executable, str(rolar_tmp), *args], capture_output=True, text=True,
+                               encoding="utf-8", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+            saidas.append(r.stdout)
     roteiro = "\n".join([
         (ferr / "glossario.js").read_text(encoding="utf-8"),
         'if (typeof GLOSSARIO === "undefined") globalThis.GLOSSARIO = {};',

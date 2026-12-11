@@ -53,3 +53,6 @@
 /* resumo no celular */
 #hud .h-furia b { color: #ff8a52; } #hud .h-gnose b { color: #9cc4dc; } #hud .h-fdv b { color: var(--ouro); }
 #hud .h-forma { border-color: #5a3418; } #hud .h-forma b { color: #ff8a52; }
+
+/* cartões de dados no chat (o motor usa estas variáveis; sem elas, as cores do Vampiro) */
+:root { --rol-topo: #1c2418; --rol-fundo: #0e120c; --rol-borda: #34442c; --rol-texto: #e8e6da; }
