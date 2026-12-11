@@ -108,6 +108,8 @@ Detalhes e páginas em `regras/resumo.md`. Em especial, nunca esqueça:
   O livro é um escaneamento passado por OCR: as páginas de regras saem legíveis; as de ficção com ilustração
   saem sujas, e as **tabelas saem embaralhadas**. O texto passou por uma correção automática
   (`ferramentas/corretor-ocr/`; o OCR bruto ficou em `regras/livro-ocr-original.txt`), mas ainda sobram erros.
+  As páginas 170-215 (Capítulo Seis: Renome, Fúria, Delírio, ações, formas e combate) foram revisadas pela
+  imagem: texto limpo e tabelas em Markdown; nelas o texto é confiável.
   Procure com grep e leia só a página que importa; na dúvida, busque um pedaço da palavra sem acento:
   `grep -n -i "frenes" regras/livro.txt`. Para saber a página de uma linha, procure o `=== PÁGINA` mais próximo acima dela.
 - Os Dons aparecem como `• Nome (Nível Um)` seguidos de uma linha `Sistema:`. Exemplo: `grep -n -A3 "Toque da M" regras/livro.txt`.
