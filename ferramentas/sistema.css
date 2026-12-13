@@ -56,3 +56,6 @@
 
 /* cartões de dados no chat (o motor usa estas variáveis; sem elas, as cores do Vampiro) */
 :root { --rol-topo: #1c2418; --rol-fundo: #0e120c; --rol-borda: #34442c; --rol-texto: #e8e6da; }
+
+/* acabamento: o resultado de sucesso em brasa (o padrão do motor é o vermelho do Vampiro) */
+.rol-res.sucesso { color: #ff8a52; }
