@@ -6,6 +6,7 @@
 #endif
 
 [Setup]
+SetupIconFile=..\ferramentas\icone.ico
 AppId={{DBAE5227-387F-43D5-A706-81A5AF362305}
 AppName=Lobisomem: O Apocalipse - Mesa
 AppVersion={#AppVersao}
@@ -42,11 +43,11 @@ Source: "{code:LivroPdf}"; DestDir: "{app}\regras"; DestName: "livro.pdf"; Flags
 Source: "{code:LivroTxt}"; DestDir: "{app}\regras"; DestName: "livro.txt"; Flags: external skipifsourcedoesntexist ignoreversion; Check: TemArquivo(1)
 
 [Icons]
-Name: "{userprograms}\Lobisomem - O Apocalipse"; Filename: "{app}\Iniciar.bat"; WorkingDir: "{app}"; IconFilename: "{sys}\imageres.dll"; IconIndex: 76
+Name: "{userprograms}\Lobisomem - O Apocalipse"; Filename: "{app}\Iniciar.bat"; WorkingDir: "{app}"; IconFilename: "{app}\ferramentas\icone.ico"
 Name: "{userprograms}\Lobisomem - Entrar no Claude"; Filename: "{app}\Entrar no Claude.bat"; WorkingDir: "{app}"
 Name: "{userprograms}\Lobisomem - Pasta da mesa"; Filename: "{app}"
 Name: "{userprograms}\Desinstalar Lobisomem - Mesa"; Filename: "{uninstallexe}"
-Name: "{userdesktop}\Lobisomem - O Apocalipse"; Filename: "{app}\Iniciar.bat"; WorkingDir: "{app}"; IconFilename: "{sys}\imageres.dll"; IconIndex: 76; Tasks: desktopicon
+Name: "{userdesktop}\Lobisomem - O Apocalipse"; Filename: "{app}\Iniciar.bat"; WorkingDir: "{app}"; IconFilename: "{app}\ferramentas\icone.ico"; Tasks: desktopicon
 
 [Run]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\instalador\instalar.ps1"" -Modelos ""{code:ModelosEscolhidos}"""; WorkingDir: "{app}"; StatusMsg: "Configurando a mesa (Python, Git, Claude Code, pacotes)... acompanhe na janela azul."; Flags: waituntilterminated
