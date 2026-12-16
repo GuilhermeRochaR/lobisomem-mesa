@@ -44,10 +44,11 @@ PALAVRAS_SENHA = ["lua", "uivo", "garra", "presa", "caern", "matilha", "totem", 
                   "rio", "pedra"]
 
 # ilustrações
-ESTILO_IMAGEM = ("black and white pen and ink illustration, 1990s werewolf horror roleplaying game book art, "
-                 "primal savage forest and city, heavy crosshatching, stark high contrast, grainy, dramatic moonlight, "
-                 "monochrome, no text, no letters")
+ESTILO_IMAGEM = ("dark painterly illustration, werewolf horror roleplaying game book art, primal savage forest "
+                 "and decaying city, muted earthy colors with cold moonlight blue and blood red accents, dramatic "
+                 "shadows, grainy texture, no text, no letters")
 GENERO_DESENHO = "ilustração de livro de RPG de lobisomem (horror selvagem)"
+TOM_IMAGEM = "cor"   # ilustrações na tela: "pb" (preto e branco), "sepia" (gravura antiga) ou "cor" (como vieram)
 
 # microfone (Whisper): termos do jogo para ele acertar a grafia
 VOCABULARIO = ("Lobisomem: O Apocalipse, Narrador, Garou, Parentes, Fúria, Gnose, Força de Vontade, Renome, Posto, "
