@@ -15,6 +15,10 @@ Pastas (e o que procurar):
   cidade    - rua à noite, concreto, trânsito, multidão                  (busca: "city night ambience", "urban ambient")
   umbra     - o mundo espiritual: estranho, etéreo, onírico                (busca: "ethereal ambient", "dark dream ambient")
   ritual    - caern, assembleia, rito, tambores, cantos tribais           (busca: "tribal drums ritual", "shamanic ambient")
+  caern     - o caern, a assembleia da seita, os ancestrais              (busca: "tribal ambient", "sacred drums")
+  furia     - a Fúria tomando conta, a forma Crinos                      (busca: "tribal war drums", "savage")
+  perseguicao- correr pela mata, caçar ou ser caçado                     (busca: "tribal chase", "running drums")
+  wyrm      - a Wyrm: fábrica da Pentex, poluição, fomori                (busca: "industrial horror", "toxic drone")
 
 Se uma pasta estiver vazia, o tocador usa uma reserva (ex.: combate vazia -> medo). Veja config.json.
 

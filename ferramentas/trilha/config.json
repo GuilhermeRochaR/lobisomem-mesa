@@ -8,6 +8,10 @@
     "umbra": "misterio",
     "ritual": "natureza",
     "cidade": "calmo",
-    "natureza": "calmo"
+    "natureza": "calmo",
+    "caern": "ritual",
+    "furia": "combate",
+    "perseguicao": "combate",
+    "wyrm": "medo"
   }
 }

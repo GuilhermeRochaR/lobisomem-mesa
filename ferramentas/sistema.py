@@ -56,9 +56,11 @@ VOCABULARIO = ("Lobisomem: O Apocalipse, Narrador, Garou, Parentes, Fúria, Gnos
                "Ragabash, Theurge, Philodox, Galliard, Ahroun, Fianna, Uktena, Wendigo, Cria de Fenris, frenesi, Delírio.")
 
 # trilha sonora: climas (uma pasta cada em ferramentas/trilha/) e a reserva de quem estiver vazio
-CLIMAS = ("calmo", "misterio", "tensao", "medo", "combate", "triste", "natureza", "cidade", "umbra", "ritual")
+CLIMAS = ("calmo", "misterio", "tensao", "medo", "combate", "triste", "natureza", "cidade", "umbra", "ritual",
+          "caern", "furia", "perseguicao", "wyrm")
 RESERVA_TRILHA = {"combate": "medo", "medo": "tensao", "tensao": "misterio", "umbra": "misterio",
-                  "ritual": "natureza", "cidade": "calmo", "natureza": "calmo"}
+                  "ritual": "natureza", "cidade": "calmo", "natureza": "calmo", "caern": "ritual",
+                  "furia": "combate", "perseguicao": "combate", "wyrm": "medo"}
 CLIMA_INICIAL = "natureza"
 
 # criação de personagem conversando com o Narrador
