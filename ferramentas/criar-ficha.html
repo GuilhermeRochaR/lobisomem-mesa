@@ -180,6 +180,12 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ac2);box
 @media(max-width:820px){.steps-m button.on{background:linear-gradient(180deg,var(--ac2),var(--ac));box-shadow:0 0 10px -2px var(--glow)}}
 @media(prefers-reduced-motion:reduce){.card,.card:hover{transition:none;transform:none}}
 @media(max-width:1100px){.sheet{position:relative}}
+/* com as ilustrações do catálogo */
+.card img{width:calc(100% + 28px);margin:-14px -14px 10px;aspect-ratio:4/3;object-fit:cover;object-position:50% 12%;border-radius:11px 11px 0 0;display:block}
+.moons .card img{width:calc(100% + 16px);margin:-14px -8px 10px}
+.detail.com-img{display:grid;grid-template-columns:minmax(150px,240px) 1fr;gap:18px;align-items:start}
+.detail.com-img img{width:100%;border-radius:10px;display:block}
+@media(max-width:560px){.cards:has(img){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cards:has(img) .card b{font-size:19px}.detail.com-img{grid-template-columns:1fr}.detail.com-img img{aspect-ratio:4/5;object-fit:cover;object-position:top}}
 </style>
 </head>
 <body>
@@ -274,6 +280,12 @@ const TRIBOS=[
  {id:'uktena',n:'Uktena',en:'p. 88',fdv:3,tot:'Uktena',t:'Místicos. Guardam Malditos aprisionados sob a terra.',ant:{},dons:['Comunicação com Espíritos','Mortalha','Sentir Magia']},
  {id:'wendigo',n:'Wendigo',en:'p. 90',fdv:4,tot:'Wendigo',t:'Tribo nativa norte-americana, fria e fechada.',ant:{Contatos:R,Recursos:R},dons:['Camuflagem','Invocar a Brisa','Resistência à Dor']}
 ];
+/* as ilustrações que o dono da mesa escolheu no catálogo (abrindo o arquivo solto, sem a mesa, fica sem) */
+let IMG={};
+if(location.protocol!=='file:')fetch('api/catalogo').then(r=>r.ok?r.json():{}).then(j=>{IMG=j.imagens||{};if(Object.keys(IMG).length&&S.passo>=1&&S.passo<=3)render()}).catch(()=>{});
+const mini=id=>IMG[id]?`<img src="${esc(IMG[id].mini)}" alt="" loading="lazy">`:'';
+const comImg=(x,h)=>IMG[x.id]?`<div class="detail com-img"><img src="${esc(IMG[x.id].img)}" alt="Ilustração: ${esc(x.n)}"><div>${h}</div></div>`:`<div class="detail">${h}</div>`;
+const mostrar=id=>{if(!IMG[id])return;const d=document.querySelector('.detail');if(d)d.scrollIntoView({block:d.offsetHeight>innerHeight*.8?'start':'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 const CONC=['Ativista ambiental','Soldado','Policial','Andarilho','Hacker','Artista de rua','Médico','Caçador','Estudante','Mecânico','Lobo da alcateia','Segurança de boate'];
 const AT={fis:['Força','Destreza','Vigor'],soc:['Carisma','Manipulação','Aparência'],men:['Percepção','Inteligência','Raciocínio']};
 const ATN={fis:'Físicos',soc:'Sociais',men:'Mentais'};
@@ -442,19 +454,19 @@ function tela(){
  }
  if(i===1){
   h+=`<p class="lead">Como você nasceu. A raça define a sua Gnose, a forma natural e uma lista de Dons.</p>
-  <div class="cards">${RACAS.map(x=>`<button class="card ${S.raca===x.id?'on':''}" data-raca="${x.id}"${tip(x.n,x.t)}><b>${x.n}</b><span>${x.en}</span><span class="big">Gnose ${x.g}</span></button>`).join('')}</div>`;
-  if(r)h+=`<div class="detail"><h3 style="margin-top:0">${r.n}</h3><p>${r.t}</p><p><b>Particularidades:</b> ${r.p}</p><p><b>Dons de raça:</b> ${r.dons.map(d=>`<span${tip(d,DONS[d][1])}>${d}</span>`).join(', ')}</p></div>`;
+  <div class="cards">${RACAS.map(x=>`<button class="card ${S.raca===x.id?'on':''}" data-raca="${x.id}"${tip(x.n,x.t)}>${mini(x.id)}<b>${x.n}</b><span>${x.en}</span><span class="big">Gnose ${x.g}</span></button>`).join('')}</div>`;
+  if(r)h+=comImg(r,`<h3 style="margin-top:0">${r.n}</h3><p>${r.t}</p><p><b>Particularidades:</b> ${r.p}</p><p><b>Dons de raça:</b> ${r.dons.map(d=>`<span${tip(d,DONS[d][1])}>${d}</span>`).join(', ')}</p>`);
  }
  if(i===2){
   h+=`<p class="lead">A lua sob a qual você teve a Primeira Mudança. Define a Fúria, o Renome inicial e o seu papel na seita.</p>
-  <div class="moons">${AUGS.map(x=>`<button class="card ${S.aug===x.id?'on':''}" data-aug="${x.id}"${tip(x.n,x.papel+'. Fúria '+x.f+'. Renome: '+x.rt+'.')}>${lua(x.fase,S.aug===x.id)}<b>${x.n}</b><span>Lua ${x.lua}</span><span class="big">Fúria ${x.f}</span></button>`).join('')}</div>`;
-  if(a)h+=`<div class="detail"><h3 style="margin-top:0">${a.n}, lua ${a.lua.toLowerCase()}</h3><p>${a.papel}.</p><p><b>Fúria:</b> ${a.f} · <b>Renome inicial:</b> ${a.rt}</p><p><b>Dons de augúrio:</b> ${a.dons.map(d=>`<span${tip(d,DONS[d][1])}>${d}</span>`).join(', ')}</p></div>`;
+  <div class="moons">${AUGS.map(x=>`<button class="card ${S.aug===x.id?'on':''}" data-aug="${x.id}"${tip(x.n,x.papel+'. Fúria '+x.f+'. Renome: '+x.rt+'.')}>${mini(x.id)}${lua(x.fase,S.aug===x.id)}<b>${x.n}</b><span>Lua ${x.lua}</span><span class="big">Fúria ${x.f}</span></button>`).join('')}</div>`;
+  if(a)h+=comImg(a,`<h3 style="margin-top:0">${a.n}, lua ${a.lua.toLowerCase()}</h3><p>${a.papel}.</p><p><b>Fúria:</b> ${a.f} · <b>Renome inicial:</b> ${a.rt}</p><p><b>Dons de augúrio:</b> ${a.dons.map(d=>`<span${tip(d,DONS[d][1])}>${d}</span>`).join(', ')}</p>`);
  }
  if(i===3){
   h+=`<p class="lead">Sua família Garou. Define a Força de Vontade, o totem da tribo e uma lista de Dons.</p>
-  <div class="cards">${TRIBOS.map(x=>`<button class="card ${S.tribo===x.id?'on':''}" data-tribo="${x.id}"${tip(x.n,x.t)}><b>${x.n}</b><span>totem ${x.tot} · ${x.en}</span><span class="big">Força de Vontade ${x.fdv}</span></button>`).join('')}</div>`;
+  <div class="cards">${TRIBOS.map(x=>`<button class="card ${S.tribo===x.id?'on':''}" data-tribo="${x.id}"${tip(x.n,x.t)}>${mini(x.id)}<b>${x.n}</b><span>totem ${x.tot} · ${x.en}</span><span class="big">Força de Vontade ${x.fdv}</span></button>`).join('')}</div>`;
   if(t){const notas=Object.entries(t.ant).map(([k,v])=>`${k} ${v}`).join('; ');
-   h+=`<div class="detail"><h3 style="margin-top:0">${t.n} <small class="ref">livro, ${t.en}</small></h3><p>${t.t}</p><p><b>Totem:</b> ${t.tot} · <b>Força de Vontade:</b> ${t.fdv}</p><p><b>Antecedentes:</b> ${notas||'sem restrição'}.</p><p><b>Dons de tribo:</b> ${t.dons.map(d=>`<span${tip(d,DONS[d][1])}>${d}</span>`).join(', ')}</p></div>`;}
+   h+=comImg(t,`<h3 style="margin-top:0">${t.n} <small class="ref">livro, ${t.en}</small></h3><p>${t.t}</p><p><b>Totem:</b> ${t.tot} · <b>Força de Vontade:</b> ${t.fdv}</p><p><b>Antecedentes:</b> ${notas||'sem restrição'}.</p><p><b>Dons de tribo:</b> ${t.dons.map(d=>`<span${tip(d,DONS[d][1])}>${d}</span>`).join(', ')}</p>`);}
   for(const w of avisosTribo())h+=`<p class="warn">${esc(w)}</p>`;
  }
  if(i===4){
@@ -733,9 +745,9 @@ document.addEventListener('click',e=>{
  if(d.go!==undefined){S.passo=+d.go;flash='';render();window.scrollTo(0,0)}
  else if(d.ir){const n=S.passo+(+d.ir);flash=(+d.ir>0&&pend(S.passo))?'Atenção: '+pend(S.passo)+' Você pode voltar depois.':'';S.passo=Math.max(0,Math.min(STEPS.length-1,n));render();window.scrollTo(0,0)}
  else if(d.cb&&!b.disabled)clique(d.cb,d.v);
- else if(d.raca){flash='';trocaRaca(d.raca);render()}
- else if(d.aug){trocaAug(d.aug);render()}
- else if(d.tribo){trocaTribo(d.tribo);render()}
+ else if(d.raca){flash='';trocaRaca(d.raca);render();mostrar(d.raca)}
+ else if(d.aug){trocaAug(d.aug);render();mostrar(d.aug)}
+ else if(d.tribo){trocaTribo(d.tribo);render();mostrar(d.tribo)}
  else if(d.dom){const [g,n]=d.dom.split('|');S.dons[g]=n;S.b.dons=S.b.dons.filter(x=>x!==n);render()}
  else if(d.xdom){const n=d.xdom;if(S.b.dons.includes(n))S.b.dons=S.b.dons.filter(x=>x!==n);else if(bonusGasto()+7>bonusTotal())return aviso('Pontos de bônus insuficientes para um Dom (7).');else S.b.dons.push(n);aviso('');render()}
  else if(d.set){const [k,v]=d.set.split('|');S[k]=v;render()}

@@ -26,6 +26,7 @@ Lupino, Cria de Fenris, Roedores de Ossos, Andarilhos do Asfalto etc. A lista de
 |---|---|
 | `campanha/cronica.md` | Premissa, cidade, época, caern e seita, tom, limites, segredos do Narrador |
 | `campanha/estado-atual.md` | Onde a história parou: dia ou noite, fase da lua, local, mundo (físico ou Umbra), quem está presente, tensões |
+| `campanha/diario.md` | Tudo o que já aconteceu, em ordem, uma linha por fato. Só cresce: nunca apague nem reescreva |
 | `campanha/npcs.md` | NPCs e espíritos: tribo, augúrio, posto, o que querem, o que sabem, relação com o personagem |
 | `campanha/locais.md` | Locais, caerns, territórios, nível da Película |
 | `campanha/pontas-soltas.md` | Ganchos, mistérios, ameaças da Wyrm, promessas, dívidas com espíritos, Renome pendente |
@@ -36,12 +37,24 @@ Lupino, Cria de Fenris, Roedores de Ossos, Andarilhos do Asfalto etc. A lista de
 | `regras/regras-da-casa.md` | Improvisos e decisões de regra já tomados (seguir sempre os mesmos) |
 | `campanha/itens.json` | Inventário dos personagens (mexa só pelo `ferramentas/itens.py`) |
 
-Mantenha esses arquivos **curtos e atuais**: eles são a sua memória. Não copie trechos do livro para eles;
+Mantenha esses arquivos **curtos e atuais** (menos o diário): eles são a sua memória. Não copie trechos do livro para eles;
 anote a página e um resumo de uma linha.
+
+**Memória fiel (vale mais que qualquer improviso):**
+
+- Nunca invente lembranças. Antes de citar algo do passado que não está nesta conversa nem nos arquivos que você leu (uma
+  promessa, um acordo, uma fala, quem sabe o quê, como alguém morreu), procure:
+  `py -3.12 ferramentas/lembrar.py "nomes e palavras do assunto"`. Ele acha as falas exatas, inclusive de sessões passadas.
+  Não achou? Não afirme que aconteceu: siga sem citar ou pergunte ao jogador, fora do personagem, em uma frase.
+- Se o jogador disser que algo foi diferente, procure antes de responder; se ele tiver razão, admita em uma frase e corrija os arquivos.
+- `diario.md`: a cada fim de cena, virada importante ou **salto de tempo**, acrescente no fim uma linha por fato, com o dia do
+  jogo (decisões, acordos com os termos exatos, mortes, nomes novos, o que mudou no salto). Num salto grande, anote as
+  mudanças **antes** de seguir para a próxima cena, e não resolva por conta própria o que cabia ao jogador decidir.
+- `estado-atual.md` descreve só o agora: **reescreva** o arquivo em vez de empilhar blocos; tire o que já passou (isso fica no diário).
 
 ## Início de cada sessão
 
-1. Leia `campanha/estado-atual.md`, a última `campanha/sessoes/sessao-NN.md`, `campanha/pontas-soltas.md`
+1. Leia `campanha/estado-atual.md`, `campanha/diario.md` (o fim, se for longo), a última `campanha/sessoes/sessao-NN.md`, `campanha/pontas-soltas.md`
    e a ficha do personagem. Leia `npcs.md`/`locais.md` quando algum deles entrar em cena.
 2. Se `campanha/cronica.md` ainda estiver em branco, faça a **Sessão Zero** (abaixo).
    Se `campanha/.formato` disser `oneshot`, é uma **one-shot** (veja "One-shot"): Sessão Zero rápida e uma história que termina hoje.
@@ -119,6 +132,18 @@ Detalhes e páginas em `regras/resumo.md`. Em especial, nunca esqueça:
 - Se `regras/livro.txt` não existir (o PDF é escaneado e não tem texto), consulte `regras/resumo.md` e leia as
   páginas do PDF que o índice indicar.
 - Não reproduza longos trechos do livro para o jogador; explique a regra com suas palavras e cite a página.
+
+## Evolução pela árvore (aba EVOLUÇÃO)
+
+Na aba EVOLUÇÃO o próprio jogador evolui o personagem: ele escolhe, confirma, e a mesa gasta a experiência da ficha e muda a ficha pelas regras.
+- **Não aplique duas vezes:** o que ele fez na árvore já está na ficha. Releia a ficha antes de mexer nela, e narre a mudança
+  quando couber (o treino, o sangue, a descoberta). Só faça você se ele pedir na conversa.
+- Em combate a mesa já recusa sozinha. Numa cena tensa sem combate (fuga, captura, perseguição), feche com
+  `py -3.12 ferramentas/evoluir.py fechar "motivo curto"` e reabra com `py -3.12 ferramentas/evoluir.py abrir` quando acalmar.
+- **Dons** pedem um espírito que ensine: quando a cena acontecer (o ritual, o acordo com o espírito), libere com
+  `py -3.12 ferramentas/evoluir.py mestre "Personagem" "Nome do Dom"`. Se quem ensina é outro Garou, e não um espírito, escreva
+  `"Nome do Dom lobisomem"` (custa mais). Sem isso a árvore não deixa comprar.
+- Limites "por história" recomeçam com `py -3.12 ferramentas/evoluir.py historia`, quando uma história termina.
 
 ## Combate na interface
 
@@ -274,7 +299,7 @@ interprete pelo sentido; só pergunte se a dúvida mudar o que o personagem faz.
 
 - **Topo da tela: toda narração termina com a marca `[cena: QUANDO ; ONDE ; LUZ]`**, numa linha sozinha, com o momento, o lugar exato (a sala, não só a casa) e a luz em que a resposta termina; repita o que não mudou. Os jogadores não veem a marca: a interface tira do texto e atualiza o topo e o `estado-atual.md`. Sem ela, o topo fica parado no lugar e na hora antigos.
 - **Fora da interface, ou para outro campo da cena:** lugar ou hora mudaram (viagem, outra sala, outra cidade, horas que passaram), mesmo no meio da cena: na mesma resposta, rode em segundo plano `py -3.12 ferramentas/cena.py --tempo "2º dia, entardecer" --local "Caern da Serra" --campo "Mundo=Umbra"` (só os campos que mudaram). É o que aparece no topo da interface; não espere o fim da cena.
-- **Fim de cena:** atualize `estado-atual.md` e, se mudou algo, `npcs.md`, `locais.md`, `pontas-soltas.md`.
+- **Fim de cena:** acrescente os fatos ao `diario.md`, reescreva `estado-atual.md` e, se mudou algo, `npcs.md`, `locais.md`, `pontas-soltas.md`.
 - **Fim de sessão** (quando o jogador disser "vamos parar"/"fim da sessão"):
   1. Escreva `campanha/sessoes/sessao-NN.md`: o que aconteceu, decisões do jogador, consequências pendentes.
   2. Conceda experiência conforme p. 180-182 e explique o porquê de cada ponto. Anote na ficha.

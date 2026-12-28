@@ -144,6 +144,110 @@ def testes_dados(rolar, check, secao):
     check(250 < contagem < 560, f"dado honesto: ~10% de 10 em 4000 rolagens ({contagem})")
 
 
+def _ficha_upar(raca, augurio, tribo, posto, xp, dons, furia=3, tabela=True, qtd="(3 de Nível Um: raça, augúrio, tribo)"):
+    if tabela:
+        at = ("## Atributos (7/5/3; 1 grátis em cada)\n| Físicos | | Sociais | | Mentais | |\n|---|---|---|---|---|---|\n"
+              "| Força | 1 | Carisma | 5 | Percepção | 3 |\n| Destreza | 4 | Manipulação | 2 | Inteligência | 2 |\n| Vigor | 3 | Aparência | 2 | Raciocínio | 4 |\n\n"
+              "## Habilidades (13/9/5; máx. 3 na criação)\n| Talentos | | Perícias | | Conhecimentos | |\n|---|---|---|---|---|---|\n"
+              "| Prontidão | 3 | Empatia c/ Animais | 0 | Computador | 0 |\n| Briga | 2 | Furtividade | 0 | Enigmas | 1 |\n"
+              "| Lábia | 5 | Armas de Fogo | 4 | Rituais | 0 |\n\nEspecializações (Características 4+): Destreza (Reflexos)\n\n")
+    else:
+        at = ("## Atributos\n- Físicos (3): Força 1 · Destreza 2 · Vigor 3\n- Sociais (5): Carisma 5 · Manipulação 2 · Aparência 1\n"
+              "- Mentais (7): Percepção 4 · Inteligência 2 · Raciocínio 4\n\n## Habilidades\n- Talentos (13): Prontidão 3 · Esquiva 4\n"
+              "- Perícias (9): nenhuma\n- Conhecimentos (5): Enigmas 2\n\nEspecializações: Esquiva (Pular 4 metros)\n\n")
+    return (f"# Ficha — Teste Longo\n\n- Jogador: Bia            - Crônica: Teste\n- Raça: {raca}   - Augúrio: {augurio}   - Tribo: {tribo}\n"
+            f"- Matilha: Teste            - Totem da Matilha: Corvo\n- Seita: Teste              - Posto: {posto}\n\n{at}"
+            f"## Vantagens\n- Antecedentes (5): Parentes 2 · Totem 3\n- Dons {qtd}: {dons}\n- Rituais:\n- Fetiches:\n\n"
+            "## Renome\n| Renome | Permanente | Temporário |\n|---|---|---|\n| Glória | 2 | 3 |\n| Honra | 1 | 0 |\n| Sabedoria | 0 | 0 |\n\n"
+            f"## Traços\n- Fúria permanente: {furia}   atual: 2\n- Gnose permanente: 4   atual: 1\n- Força de Vontade permanente: 3   atual: 2\n- Forma atual: Hominídea\n\n"
+            f"## Experiência\n- Total ganho: {xp + 7}   Disponível: {xp}\n- Sessão 1: +2 (Disponível: 2 na hora)\n- Histórico de gastos:\n\n"
+            "## Notas\nForça 1, Dons: Fitar, Fúria permanente: 9 e Disponível: 99 citados aqui não são a ficha.\n")
+
+
+# fichas inventadas (raças, augúrios, tribos e Postos diferentes) e o que o Narrador liberou aprender
+FICHAS_UPAR = [
+    (_ficha_upar("Impuro", "Galliard", "Garras Vermelhas", "1 (Cliath)", 60, "Raiva Primordial · Comunicação com Animais · O Lobo Bate à Porta · Comunicação Telepática (bônus)"),
+     ["Sentir a Wyrm", "chamado da wyld", "Fitar", "Garras Afiadas (lobisomem)", "Rituais"]),
+    (_ficha_upar("Hominídea", "Ragabash", "Roedor de Ossos", "3 (Adren)", 90, "Persuasão · Abrir Objetos · Grude", 1),
+     ["Fitar", "Gremlins", "Harmonia", "Infestar", "Remodelar Objeto (lobisomem)", "Garras de Prata", "Computador", "Bênção de Luna"]),
+    (_ficha_upar("Lupina", "Ahroun", "Cria de Fenris", "5 (Ancião)", 200, "Sentidos Aguçados, Garras Afiadas, Semblante de Fenris", 9, False),
+     ["Mordida de Fenris", "Garras de Prata", "Dom dos Elementos", "Vontade Inabalável", "Furtividade", "Loucura", "Atiçando a Fornalha da Fúria"]),
+    (_ficha_upar("Hominídeo", "Theurge", "Uktena", "", 12, "nenhum", 2, True, "(3)"), ["Nome do Espírito", "Mortalha", "Sentir Magia", "Toque da Mãe"]),
+    (_ficha_upar("", "", "", "2 (Fostern)", 40, "", 4), ["Fitar", "Briga"])]
+
+PEDIDO_UPAR = {"md": _ficha_upar("Impuro", "Galliard", "Garras Vermelhas", "1 (Cliath)", 60, "Raiva Primordial · Comunicação com Animais")
+               .replace("Teste Longo", "Teste Upar").replace("Jogador: Bia", "Jogador:"),
+               "mestres": [("Teste", "Chamado da Wyld")], "pedido": {"escolhas": [{"k": "d|Chamado da Wyld"}, {"k": "t|Fúria"}, {"k": "a|Vigor"}], "extras": {}},
+               "espera": ["Comunicação com Animais · Chamado da Wyld", "Fúria permanente: 4   atual: 2", "| Vigor | 4 |", "Disponível: 42", "- Gasto ("]}
+
+
+def dar_recurso(md, rnd):
+    import re
+    return re.sub(r"(Total ganho: \d+   Disponível: )(\d+)", lambda m: m.group(1) + str(int(m.group(2)) + rnd.randint(3, 25)), md, count=1)
+
+
+def conferir_upado(md, sistema):
+    """Depois de cada passo, a ficha continua dentro das regras."""
+    f, p = sistema.ler_ficha(md), []
+    if any(not 0 <= i["valor"] <= 5 for k in ("atributos", "habilidades") for g in f[k] for i in g["itens"]):
+        p.append("Característica fora de 0-5")
+    if f["xp"]["disp"] < 0 or any(not 1 <= f[k]["perm"] <= 10 for k in ("furia", "gnose", "fdv")) or [f[k]["atual"] for k in ("furia", "gnose", "fdv")] != [2, 1, 2]:
+        p.append(f"traços {f['xp']} {f['furia']} {f['gnose']} {f['fdv']}")
+    if "Fúria permanente: 9 e Disponível: 99 citados" not in md or "Parentes 2 · Totem 3" not in md or "| Glória | 2 | 3 |" not in md:
+        p.append("mexeu no texto solto")
+    dons = [d.strip() for d in dict(f["vantagens"]).get("Dons", "").split("·") if d.strip()]
+    if len(set(dons)) != len(dons):
+        p.append(f"Dom repetido: {dons}")
+    return p
+
+
+def conferir_upar(sistema, dados, check):
+    """Os números do livro (p. 132-133 e 180-182), um por um."""
+    import pathlib
+    import re
+
+    def fazer(k, i=0, mestres=(), feitos=None, md=None):
+        md = md or FICHAS_UPAR[i][0]
+        try:
+            novo, _, _ = sistema.evoluir(md, [{"k": k}], {}, {"mestres": list(mestres), "feitos": feitos or {}, "dados": dados})
+            return sistema.ler_ficha(md)["xp"]["disp"] - sistema.ler_ficha(novo)["xp"]["disp"], novo
+        except ValueError as e:
+            return str(e), md
+    casos = {"a|Vigor": 12, "a|Força": 4, "h|Prontidão": 6, "h|Armas de Fogo": 8, "t|Fúria": 3, "t|Gnose": 8, "t|Força de Vontade": 3}
+    r = {k: fazer(k)[0] for k in casos}
+    check(r == casos, "cada compra custa o que o livro manda", {k: (r[k], casos[k]) for k in casos if r[k] != casos[k]})
+    check(fazer("d|Sentir a Wyrm", mestres=["Sentir a Wyrm"])[0] == 3 and fazer("d|Fitar", 1, ["fitar"])[0] == 6, "Dom da sua raça, augúrio ou tribo: nível × 3")
+    check(fazer("d|Garras Afiadas", mestres=["Garras Afiadas"])[0] == 5 and fazer("d|Garras de Prata", 1, ["Garras de Prata"])[0] == 15, "Dom de fora: nível × 5")
+    check(fazer("d|Sentir a Wyrm", mestres=["Sentir a Wyrm (lobisomem)"])[0] == 4, "ensinado por outro Garou: 1 a mais (p. 133)")
+    check("ensine" in str(fazer("d|Sentir a Wyrm")[0]) and "ensine" in str(fazer("h|Rituais")[0]) and fazer("h|Rituais", mestres=["rituais"])[0] == 3, "sem professor, nada de Dom nem de Habilidade nova")
+    check("Posto 2" in str(fazer("d|Distrações", mestres=["Distrações"])[0]) and "Posto 4" in str(fazer("d|Bênção de Luna", 1, ["Bênção de Luna"])[0]), "Dom acima do Posto: recusado")
+    check(fazer("d|Nome do Espírito", 3, ["Nome do Espírito"])[0] != 6 and
+          fazer("d|Nome do Espírito", 3, ["Nome do Espírito"], md=FICHAS_UPAR[3][0].replace("- Posto: ", "- Posto: 2"))[0] == 6, "o nível do Dom é o da SUA lista (Theurge aprende antes)")
+    check("já tem" in str(fazer("d|Raiva Primordial", mestres=["Raiva Primordial"])[0]) and "já tem" in str(fazer("d|Comunicação Telepática", mestres=["Comunicação Telepática"])[0]), "Dom não se compra duas vezes")
+    check("história" in str(fazer("a|Força", feitos={"a|Força": 1})[0]), "um ponto por história em cada Característica")
+    check("máximo" in str(fazer("a|Carisma")[0]) and "máximo" in str(fazer("h|Lábia")[0]), "ninguém passa de 5")
+    check("sem raça" in str(fazer("d|Fitar", 4, ["Fitar"])[0]) and fazer("a|Força", 4)[0] == 4, "ficha incompleta: Dom espera, o resto não")
+    check("Dons (3): Mortalha\n" in fazer("d|Mortalha", 3, ["Mortalha"])[1], "o primeiro Dom troca o \"nenhum\"")
+    # a criação de ficha e a árvore falam dos mesmos Dons, com as mesmas palavras
+    html = (pathlib.Path(__file__).resolve().parent.parent / "ferramentas" / "criar-ficha.html").read_text(encoding="utf-8")
+    criar = {n: [int(p), t] for n, p, t in re.findall(r"^ '([^']+)':\['p\. (\d+)','([^']*)'\]", html, re.M)}
+    check(len(criar) == 45 and all(dados["dons"].get(n, [])[:2] == v for n, v in criar.items()), "os Dons da criação são os mesmos da árvore", [n for n, v in criar.items() if dados["dons"].get(n, [])[:2] != v][:5])
+    l1 = {m[0]: re.findall(r"'([^']+)'", m[1]) for m in re.findall(r"\{id:'(\w+)',n:.*?dons:\[([^\]]*)\]", html)}
+    check(len(l1) == 20 and all(sorted(dados["listas"][i][0]) == sorted(v) for i, v in l1.items()), "as listas de nível 1 também", [i for i, v in l1.items() if sorted(dados["listas"][i][0]) != sorted(v)])
+
+
+FICHAS_EVOLUCAO = [x[0] for x in FICHAS_UPAR[:3]]
+
+
+def conferir_evolucao(d, check):
+    nos = {n["nome"]: n for g in d[0]["ramos"] for r in g["ramos"] for n in r["nos"]}
+    check(d[0]["eu"]["item"] == "garras" and [m["id"] for m in d[0]["eu"]["meus"]] == ["garras", "galliard", "metis"], "raça, augúrio e tribo saem da ficha", d[0]["eu"])
+    check([m["id"] for m in d[1]["eu"]["meus"]] == ["roedores", "ragabash", "homid"] and [m["id"] for m in d[2]["eu"]["meus"]] == ["fenris", "ahroun", "lupus"], "no feminino e no singular também")
+    check(nos["O Lobo Bate à Porta"]["estado"] == "tem" and nos["Mente Animal"]["custo"] == "6 XP" and "Posto 2" in nos["Mente Animal"]["requisito"] and nos["Posto 1"]["estado"] == "tem"
+          and nos["Posto 2"]["estado"] == "falta", "o que já tem, o que falta e o Posto", nos.get("Mente Animal"))
+    check(d[2]["eu"]["dons"] == ["Garras Afiadas", "Semblante de Fenris", "Sentidos Aguçados"], "Dons separados por vírgula também são lidos")
+
+
 # "- Situação: ..." que o Narrador escreve na ficha: as primeiras encerram o personagem, as outras não
 SITUACOES_FIM = ["morto (sessão 3, prata)", "caído em batalha (sessão 6, contra a Wyrm)"]
 SITUACOES_VIVO = ["ferido, no caern", "perdido na Umbra (sessão 4)"]

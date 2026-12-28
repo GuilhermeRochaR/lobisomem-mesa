@@ -12,7 +12,13 @@ notas, itens, combate, atualização, testes). Tudo o que muda de um jogo para o
   ferramentas/criar-ficha.html, personagens/ficha-modelo.md, regras/, modelos/, CLAUDE.md, testes/sistema_teste.py
 O resto é igual nas três mesas (veja sincronizar_motor.py na pasta RPG).
 """
+import pathlib
 import re
+import sys
+import time
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import ficha_md  # noqa: E402  trocas exatas na ficha
 
 ID = "lobisomem"
 NOME = "Lobisomem: O Apocalipse"
@@ -313,6 +319,112 @@ def ler_ficha(md, arquivo=""):
         "xp": {"total": int(total.group(1)) if total else 0, "disp": int(disp.group(1)) if disp else 0},
         "extras": extras,
     }
+
+
+# ------------------------------------------------ upar pela árvore (evoluir.py): gastar experiência (p. 180-182)
+# Regras: no máximo +1 por Característica por história; um Dom pede Posto igual ao nível dele e quem ensine; uma
+# Habilidade que o personagem não tem também. O Narrador libera com evoluir.py mestre "Personagem" "Nome do Dom"
+# (quem aprende de outro Garou, e não de um espírito, paga 1 a mais: "Nome do Dom (lobisomem)", p. 133).
+
+EVOLUIR_MODO = "livre"
+EVOLUIR_SECOES = ("Atributos", "Habilidades", "Vantagens", "Traços", "Experiência")      # só elas mudam
+GRUPOS = {"Raça": ("homid", "metis", "lupus"), "Augúrio": ("ragabash", "theurge", "philodox", "galliard", "ahroun"),
+          "Tribo": ("asfalto", "fenris", "fianna", "filhos", "furias", "garras", "peregrinos", "presas", "roedores", "senhores", "uktena", "wendigo")}
+
+
+def grupos_da_ficha(f, dados):
+    """{"Raça": id, "Augúrio": id, "Tribo": id} ("" = a ficha não diz)."""
+    cab = dict(f["cabecalho"])
+    return {g: next((i for i in ids if ficha_md.norm(cab.get(g, "")) and re.search(dados["grupos"][i][1], ficha_md.norm(cab[g]))), "")
+            for g, ids in GRUPOS.items()}
+
+
+def dons_da_ficha(f, dados):
+    por = {ficha_md.norm(n): n for n in dados["dons"]}
+    linha = next((v for k, v in f["vantagens"] if k.startswith("Dons")), "")
+    return {por[ficha_md.norm(n)] for n in re.split(r"[·;,]", re.sub(r"\([^)]*\)", "", linha)) if ficha_md.norm(n) in por}
+
+
+def evoluir(md, escolhas, extras, ctx):
+    """Aplica as compras na ordem. Devolve (ficha nova, resumo, o que conta para o limite da história)."""
+    dados, mestres = ctx["dados"], {ficha_md.norm(m) for m in ctx["mestres"]}
+    feitos, resumo, hoje = dict(ctx["feitos"]), [], time.strftime("%d/%m/%Y")
+    novos = []
+    if not escolhas:
+        raise ValueError("Nada foi escolhido.")
+    for e in escolhas:
+        chave = str(e.get("k") or "")
+        tipo, _, nome = chave.partition("|")
+        f = ler_ficha(md)
+        if feitos.get(chave):
+            raise ValueError(f"{nome} já subiu nesta história: só um ponto por história em cada Característica (p. 181).")
+        if tipo == "d":
+            if nome not in dados["dons"]:
+                raise ValueError("Dom desconhecido.")
+            if nome in dons_da_ficha(f, dados):
+                raise ValueError(f"Você já tem o Dom {nome}.")
+            grupos = grupos_da_ficha(f, dados)
+            if not all(grupos.values()):
+                raise ValueError("A ficha está sem raça, augúrio ou tribo: peça ao Narrador para completar.")
+            niveis = {g: next((n for n, l in enumerate(ls, 1) if nome in l), 0) for g, ls in dados["listas"].items()}
+            meus = [niveis[g] for g in grupos.values() if niveis[g]]
+            nivel = min(meus or [n for n in niveis.values() if n])
+            posto = re.search(r"\d", dict(f["cabecalho"]).get("Posto", ""))
+            posto = int(posto.group(0)) if posto else 1
+            if posto < nivel:
+                raise ValueError(f"{nome} é de nível {nivel}: precisa do Posto {nivel}, e você é Posto {posto} (p. 132).")
+            espirito, garou = ficha_md.norm(nome) in mestres, ficha_md.norm(nome) + " lobisomem" in mestres
+            if not espirito and not garou:
+                raise ValueError(f"{nome} precisa de quem ensine ({dados['dons'][nome][2]}). Procure isso na história; o Narrador libera.")
+            custo = nivel * (3 if meus else 5) + (0 if espirito else 1)
+            md = ficha_md.gastar(md, custo, f"Dom {nome} (-{custo})", hoje)
+            md = ficha_md.incluir_na_lista(md, "Vantagens", "Dons", nome)
+            feitos[chave] = 1
+            novos.append(chave)
+            resumo.append(f"Dom {nome} por {custo} de experiência")
+            continue
+        novidade = False
+        if tipo in ("a", "h"):
+            grupos = f["atributos"] if tipo == "a" else f["habilidades"]
+            achado = [(g["grupo"], i["valor"]) for g in grupos for i in g["itens"] if i["nome"] == nome]
+            if len(achado) != 1:
+                raise ValueError(f"Não achei {nome or 'isso'} na ficha.")
+            grupo, de = achado[0]
+            maximo = 5
+            if tipo == "a" and not de:
+                raise ValueError(f"{nome} não sobe com experiência neste personagem.")
+            custo, novidade = (de * 4, False) if tipo == "a" else (de * 2 if de else 3, not de)
+        elif tipo == "t" and nome in TRACOS_XP:
+            de = (f[TRACOS_XP[nome][0]] or {}).get("perm")
+            if not de:
+                raise ValueError(f"Não achei {nome} na ficha.")
+            maximo, custo = 10, de * TRACOS_XP[nome][1]
+        else:
+            raise ValueError("Escolha desconhecida.")
+        if de >= maximo:
+            raise ValueError(f"{nome} já está no máximo.")
+        if novidade and ficha_md.norm(nome) not in mestres:
+            raise ValueError(f"{nome} é novidade para o personagem: precisa de quem ensine ou de treino (p. 182). "
+                             "Procure isso na história; o Narrador libera.")
+        md = ficha_md.gastar(md, custo, f"{nome} {de} para {de + 1} (-{custo})", hoje)
+        if tipo == "t":
+            md = ficha_md.trocar(md, ficha_md.secao(md, "Traços"), rf"{nome} permanente:[ \t]*(\d+)", de + 1, nome)
+        else:
+            titulo = "Atributos" if tipo == "a" else "Habilidades"
+            try:
+                md = ficha_md.subir_caracteristica(md, titulo, nome, de, de + 1)
+            except ValueError:
+                if tipo != "h" or de:
+                    raise
+                md = ficha_md.incluir_na_lista(md, titulo, grupo, f"{nome} 1")      # a lista não mostra as zeradas
+        feitos[chave] = 1
+        novos.append(chave)
+        resumo.append(f"{nome} {de + 1}" + (" (nível 4: escolha uma Especialização com o Narrador)" if de == 3 and tipo in "ah" else "")
+                      + f" por {custo} de experiência")
+    return md, resumo, novos
+
+
+TRACOS_XP = {"Fúria": ("furia", 1), "Gnose": ("gnose", 2), "Força de Vontade": ("fdv", 1)}
 
 
 def estado_ferimento(ficha):
